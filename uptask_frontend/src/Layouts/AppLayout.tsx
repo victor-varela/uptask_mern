@@ -1,10 +1,17 @@
-import { Outlet, Link } from "react-router-dom";
+import { Outlet, Link, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 // import 'react-toastify/dist/ReactToastify.css'
 import Logo from "@/components/Logo";
 import NavMenu from "@/components/NavMenu";
+import { useAuth } from "@/hooks/useAuth";
 
 export const AppLayout = () => {
+  const { data, isError, isLoading } = useAuth();
+
+  if (isLoading) return "cargando...";
+  if (isError) return <Navigate to={"/auth/login"} />;
+  
+  console.log(data);
   return (
     <>
       <header className="bg-gray-800 py-5">
@@ -38,7 +45,7 @@ export const AppLayout = () => {
  * El componente de react-toastify 'ToastContainer' lo ponemos aca porque es nuestro layout principal, si ves el proyecto hace sentido que se estacione aqui y luego la funcion va cuando sea necesario --OJO la importacion de la hoja de estilos es importante==== 
 import 'react-toastify/dist/ReactToastify.css' esta linea no la encontre a simple vista en la documentacion.. Le pasamos props al ToastContainer para que no se detenga en hover ni en focus. OJO= la linea no esta en la doc porque se actualizo la libreria, lo probe sin la linea y funciona igual.. bien victorino!! 
  *
- *
+ * Aca usamos el custom hook para saber si user esta autenticado, sino lo enviamos a login con el Navigate- el codigo del custom hook lo reutilizamos por eso esta en su propia carpeta en src/hooks/useUser
  *
  *
  */

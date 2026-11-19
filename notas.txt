@@ -379,4 +379,9 @@ En create project sera: user.manager = req.user.id
 42- Adaptamos el proyecto en funcion a la "autorización": puedes hacer esto?- ya implementamos Autenticacion: eres quien dices ser? 
 
 43- En la ruta getAllProjects agregamos el middleware para proteger el endpoint y asegurar que user este autenticado. En el controller getAllProjects escribimos el condicional para que mongoose traiga los projects del manager quien esta autorizado.
+
 44- En getProjectById == validamos si corresponde el project.manager con req.user._id --> esto lo repetimos en todo el CRUD de project
+
+45- Agregamos un interceptor de axios para enviar en el headers el bearer token
+
+46- Si un user no esta autenticado debemos enviarlo a la Login | creamos un nuevo endpoint en el backend en authRoutes -- user | Entonces en el layout de app, usamos un customHook cuya funcion es ir al endpoint auth/user para obtener los datos de user-- como esos datos estan en req.user, solamente existen si el user se autentico, sino esta autenticado hacemos un Navigate a Login. EL codigo que verifica esto esta en src/Layouts/AppLayout | funciona similar a useEffect | el codigo en si del hook esta en src/hooks/useUser. Implementamos la Autenticacion y sino hay la navegacion a Login---> Creamos un customHook useAuth porque lo vamos a usar en varios archivos. Este hook tiene el useQuery que apunta al endpoint /auth/user que nos trae la data de req.user

@@ -2,6 +2,7 @@ import { request, response, Router } from "express";
 import { AuthController } from "../controllers/AuthController";
 import { body, param } from "express-validator";
 import { handlerInputErrors } from "../middleware/validation";
+import { authenticate } from "../middleware/auth";
 
 const router = Router();
 
@@ -69,6 +70,12 @@ router.post("/update-password/:token",
   }),
   handlerInputErrors,
   AuthController.updatePasswordWithToken
+)
+
+//Obtener data de User para saber si esta autenticado o no | usamos authenticate para que verifique el jwt
+router.get("/user",
+  authenticate,
+  AuthController.user
 )
 export default router;
 

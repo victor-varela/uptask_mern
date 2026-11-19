@@ -18,7 +18,7 @@ export async function createAccount(formData: UserLoginForm) {
       throw new Error(error.response.data.error);
     }
     //si hay error de red o servidor
-    throw error
+    throw error;
   }
 }
 
@@ -32,7 +32,7 @@ export async function confirmAccount(formData: ConfirmToken) {
       throw new Error(error.response.data.error);
     }
     //si hay error de red o servidor
-    throw error
+    throw error;
   }
 }
 
@@ -42,15 +42,14 @@ export async function login(formData: UserLoginForm) {
     const { data } = await api.post<string>("auth/login", formData);
 
     //la respuesta del controller es el JWT- lo seteamos en localStorage para usar en el Frontend
-    localStorage.setItem('AUTH_TOKEN', data)
+    localStorage.setItem("AUTH_TOKEN", data);
     return data;
-    
   } catch (error) {
     if (isAxiosError(error) && error.response) {
       throw new Error(error.response.data.error);
     }
     //si hay error de red o servidor
-    throw error
+    throw error;
   }
 }
 
@@ -64,7 +63,7 @@ export async function requestNewCode(formData: RequestConfirmationCodeForm) {
       throw new Error(error.response.data.error);
     }
     //si hay error de red o servidor
-    throw error
+    throw error;
   }
 }
 
@@ -78,7 +77,7 @@ export async function requestNewPassword(formData: ForgotPasswordForm) {
       throw new Error(error.response.data.error);
     }
     //si hay error de red o servidor
-    throw error
+    throw error;
   }
 }
 
@@ -94,7 +93,7 @@ export async function validateToken(token: ConfirmToken) {
       throw new Error(error.response.data.error);
     }
     //si hay error de red o servidor
-    throw error
+    throw error;
   }
 }
 
@@ -107,6 +106,20 @@ export async function updatePassword(formData: NewPasswordForm) {
       throw new Error(error.response.data.error);
     }
     //si hay error de red o servidor
-    throw error
+    throw error;
+  }
+}
+
+export async function getUser(params: type) {
+  try {
+    const { data } = await api.get("auth/user");
+    console.log(data);
+    return data;
+  } catch (error) {
+    if (isAxiosError(error) && error.response) {
+      throw new Error(error.response.data.error);
+    }
+    //si hay error de red o servidor
+    throw error;
   }
 }

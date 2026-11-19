@@ -32,6 +32,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
       //verificamos que user exista, sino retornamos token no valido | asignamos user al objeto request
       if (user) {
         req.user = user;
+        next();
       } else {
         res.status(500).json("Token no valido");
       }
@@ -40,7 +41,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
     res.status(500).json({ error: "Token no valido" });
   }
 
-  next();
+  
 };
 
 /**

@@ -251,6 +251,11 @@ export class AuthController {
       res.status(500).json({ error: "Hubo un error" });
     }
   };
+
+  static user= async (req:Request, res:Response)=>{
+
+    return res.json(req.user)
+  }
 }
 
 /**
@@ -275,4 +280,6 @@ export class AuthController {
  * OJO: sintaxis-- findById no recibe un Object | findOne SI recibe un Object
  * OJO: siempre try catch en los controllers! | SI VOY A LA DB SIEMPRE AWAIT SIEMPRE AWAIT | SI USO UN MODELO ---AWAIT-- 
  *
+ * El metodo user-- se vale de lo que tiene req.user, que se lo pasa el middleware authenticate si esta todo bien y el user tiene un jwt. Este es un pasamanos solamente.
+ * 
  */
