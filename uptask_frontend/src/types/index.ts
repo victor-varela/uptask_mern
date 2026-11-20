@@ -69,6 +69,16 @@ export type ForgotPasswordForm = Pick<Auth, "email">
 //Creamos type para formulario de newPassword
 export type NewPasswordForm = Pick<Auth, "password" |"password_confirmation" | "token">
 
+//User - creamos schema user para la validacion de usuario logeado- Nos apoyamos en authSchema y con pick 'pickeamos' lo que queremos para no repetir codigo
+export const userSchema = authSchema.pick({
+  'name':true,
+  'email':true
+}).extend({'_id':z.string()})
+
+//este type lo usamos en authAPI - getUser- es el type de la respuesta de la api
+export type User = z.infer<typeof userSchema>
+
+
 /***
  * Importamos todo {z } de zod
  * OJO en Mongo, el id es type objectID pero cuando tengamos la respuesta en el cliente va a venir como string por eso se declara como string ese campo. Los otros campos, updatedAt, Task, etc.. los fuimos agregando despues pero eso ELEGIMOS el PICK como utility type y no el OMIT para inferrir el type.. con pick no tenemos que cambiar tanto el codigo a medida que agregamos campos al schema. Es decir, como ya SE que en el FORMULARIO para crear proyectos son ESOS campos, entonces yo los ELIJO / PICK..

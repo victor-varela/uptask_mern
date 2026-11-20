@@ -7,11 +7,11 @@ import { useAuth } from "@/hooks/useAuth";
 
 export const AppLayout = () => {
   const { data, isError, isLoading } = useAuth();
+  console.log(data);
 
   if (isLoading) return "cargando...";
   if (isError) return <Navigate to={"/auth/login"} />;
-  
-  console.log(data);
+
   return (
     <>
       <header className="bg-gray-800 py-5">

@@ -1,10 +1,11 @@
 import api from "@/lib/axios";
-import type {
-  ConfirmToken,
-  ForgotPasswordForm,
-  NewPasswordForm,
-  RequestConfirmationCodeForm,
-  UserLoginForm,
+import {
+  userSchema,
+  type ConfirmToken,
+  type ForgotPasswordForm,
+  type NewPasswordForm,
+  type RequestConfirmationCodeForm,
+  type UserLoginForm,
 } from "@/types";
 import { isAxiosError } from "axios";
 
@@ -110,11 +111,16 @@ export async function updatePassword(formData: NewPasswordForm) {
   }
 }
 
-export async function getUser(params: type) {
+export async function getUser() {
   try {
     const { data } = await api.get("auth/user");
-    console.log(data);
-    return data;
+    //validamos la respuesta con zod usando el schema user
+    const response = userSchema.safeParse(data);
+
+    if (response.success) {
+      return response.data;
+    }
+
   } catch (error) {
     if (isAxiosError(error) && error.response) {
       throw new Error(error.response.data.error);
