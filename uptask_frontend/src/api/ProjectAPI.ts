@@ -26,6 +26,9 @@ export async function getProjects() {
     if (response.success) {
       return response.data;
     }
+    //prevenimos error del servidor
+    console.log(response.error); //para debug
+    throw new Error("Error inesperado del servidor");
   } catch (error) {
     if (isAxiosError(error) && error.response) {
       throw new Error(error.response.data.error);
@@ -97,5 +100,7 @@ export async function deleteProject(id: Project["_id"]) {
  *
  * PEEERO hay una forma de hacerlo SIN REPETIR el codigo: Interceptor de AXIOS==> hay 2 tipos request / response . Request interceptor es para acciones ANTES de la peticion HTTP y response es para DESPUES de la peticion. | Lo configuramos en src/lib -- donde esta el cliente axios que creamos.
  *
+ * 
+ * Cuando el backend devuelve datos--> objectos.. lo que sea ademas de un string o un mensaje 'creado' 'editado' 'borrado' etc.. HAY QUE VALIDAR.. por eso usamos ZOD en getProjects.. porque SABEMOS COMO SON LOS DATOS QUE VIENEN DE LA DB y usamos los schemas para parsearlos.. es una de las razones para tipar los datos.. saber COMO SON PARA VALIDARLOS CUANDO LOS BUSCAMOS. 
  *
  */

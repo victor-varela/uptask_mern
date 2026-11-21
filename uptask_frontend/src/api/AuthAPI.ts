@@ -121,6 +121,9 @@ export async function getUser() {
       return response.data;
     }
 
+    //prevenimos error de servidor
+    console.log(response.error); //para debug
+    throw new Error("Error inesperado del servidor");
   } catch (error) {
     if (isAxiosError(error) && error.response) {
       throw new Error(error.response.data.error);
@@ -129,3 +132,12 @@ export async function getUser() {
     throw error;
   }
 }
+
+/**
+ * En este archivo la mayoria de las fns devuelven un string por eso no hace falta un type en especial. getUser sí tiene una estructura definida que la validamos con zod | el type User a traves del userSchema..
+ *
+ *
+ *
+ *
+ *
+ */
