@@ -6,14 +6,15 @@ import { TaskController } from "../controllers/TaskController";
 import { validateProject } from "../middleware/project";
 import { taskBelongsToProject, validateTask } from "../middleware/task";
 import { authenticate } from "../middleware/auth";
+import { TeamMemberController } from "../controllers/TeamController";
 
 //Instaciamos Router de express
 const router = Router();
 
 //Agregamos middleware de autenticacion para proteger TODOS los endpoints con .use()
-router.use(authenticate)
+router.use(authenticate);
 
-//Obtener todos los proyectos 
+//Obtener todos los proyectos
 router.get("/", ProjectController.getAllProjects);
 
 //Obtener proyecto por Id
@@ -127,6 +128,14 @@ router.post(
   handlerInputErrors,
   TaskController.updateTaskStatus,
 );
+
+//Router for Team
+router.post(
+  "/:projectId/team/find",
+  body("email").isEmail().toLowerCase().withMessage("Email no valido"),
+  handlerInputErrors,
+  TeamMemberController.findMemberByEmail,
+);
 export default router;
 
 /**
@@ -174,4 +183,6 @@ export default router;
   Fijate que las rutas en el router no son 'arbitrarias' del todo, si bien se puede poner cualquier ruta, existen patrones ROA PATTERN, etc... en la de actualizar tarea es /:projectId/:taskId/status ---> eso debe ser una convencion, lo ultimo en el put es lo que se va a actualizar, no es asi? 
   
   Agregamos otro router.param antes de las rutas de las tareas para encapsular un middleware que tenga el codigo de validacion de tarea existente. Luego vamos viendo en cada endpoint que tenga taskId vemos de eliminar el codigo duplicado porque ya lo tenemos en el middleware...
+
+  Agregamos otro rouer para teams ==> primero .post - imagina: para agregar un colaborador a un proyecto debemos tener el idProject por eso la ruta es asi y lo que hace ese endpoint es enviar un email de un user para que se agrege al array team de project. El controller verifica que user exista. Express verifica que user este autenticado. 
   */

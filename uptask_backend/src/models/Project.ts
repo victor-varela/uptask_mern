@@ -14,7 +14,10 @@ export interface IProject extends Document {
   tasks: PopulatedDoc<ITask & Document>[];
 
   //agregamos un manager a cada proyecto- asociado a un usuario | IUser tiene por defecto un id que es lo que usamos. No es arreglo porque un solo manager tiene el proyecto
-  manager: PopulatedDoc<IUser & Document>
+  manager: PopulatedDoc<IUser & Document>;
+
+  //agregamos colaboradores-> team para que puedan realizar acciones en el proyecto | los colaboradores son User por eso IUser | es un array porque pueden ser varios
+  team: PopulatedDoc<IUser & Document>[];
 }
 
 // Definimos el Schema con mongoose
@@ -41,10 +44,16 @@ export const ProjectSchema = new Schema(
         ref: "Task",
       },
     ],
-    manager:{
+    manager: {
       type: Types.ObjectId,
+      ref: "User",
+    },
+    team: [
+      {
+        type: Types.ObjectId,
         ref: "User",
-    }
+      },
+    ],
   },
   { timestamps: true },
 );
@@ -111,5 +120,7 @@ otros desarrolladores consumen. Finalmente el profe agrego task en este archivo-
 //             o que necesitan crecer sin perder propiedades existentes
 // En apps propias → modificar el archivo original directamente
 // En librerías   → extender desde afuera con interface
+
+- Conectamos tambien un MANGAGER a cada proyecto y luego agregamos TEAM a cada proyecto-- fue creciendo el equema.
 
  */
