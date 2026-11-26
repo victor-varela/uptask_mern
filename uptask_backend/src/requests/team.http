@@ -6,3 +6,21 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhZDRiNGNkM
 {
     "email": "correo2@correo.com"
 }
+
+### Add team member by id
+POST http://localhost:4000/api/projects/6b06e4b30956508ba0323dde/team/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhZDRiNGNkMDA5NWRhZmUwMzllZDZiMyIsImlhdCI6MTc5NDEzOTg0OSwiZXhwIjoxODA5NjkxODQ5fQ.emQjrOVk4kTea7k-yQEF0RJ9b7r4Pwn0su6eyxB63Kk
+
+{
+    "id": "6ad4b4cd0095dafe039ed6b3"
+}
+
+### Remove team member by id
+DELETE  http://localhost:4000/api/projects/6b06e4b30956508ba0323dde/team/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhZDRiNGNkMDA5NWRhZmUwMzllZDZiMyIsImlhdCI6MTc5NDEzOTg0OSwiZXhwIjoxODA5NjkxODQ5fQ.emQjrOVk4kTea7k-yQEF0RJ9b7r4Pwn0su6eyxB63Kk
+
+{
+    "id": "6ad4b4cd0095dafe039ed6b3"
+}
