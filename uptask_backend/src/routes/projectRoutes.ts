@@ -138,6 +138,11 @@ router.post(
   TeamMemberController.findMemberByEmail,
 );
 
+//Listar - Read - los colaboradores
+router.get("/:projectId/team",
+  TeamMemberController.getProjectTeam
+)
+
 //Creamos ruta para agregar por id- Enviamos un Id
 router.post("/:projectId/team",
   body("id").isMongoId().withMessage('Id no valido'),
