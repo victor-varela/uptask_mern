@@ -11,6 +11,7 @@ import ConfirmAccountView from "./Views/auth/ConfirmAccountView";
 import RequestNewCodeView from "./Views/auth/RequestNewCodeView";
 import ForgotPasswordView from "./Views/auth/ForgotPasswordView";
 import NewPasswordView from "./Views/auth/NewPasswordView";
+import { ProjectTeamView } from "./Views/ProjectTeamView";
 
 export default function Router() {
   return (
@@ -26,6 +27,8 @@ export default function Router() {
               <Route path="projects/:projectId" element={<ProjectDetailsView />} />
               {/* Editar */}
               <Route path="/projects/:projectId/edit" element={<EditProjectView />} />
+              {/*Agregar Colaboradores */}
+              <Route path="/projects/:projectId/team" element={<ProjectTeamView />} />
         </Route>
         {/* Ruta para Login / Auth */}
         <Route element={<AuthLayout />}>

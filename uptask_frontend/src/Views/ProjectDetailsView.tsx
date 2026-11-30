@@ -4,22 +4,21 @@ import EditTaskData from "@/components/task/EditTaskData";
 import TaskList from "@/components/task/TaskList";
 import ViewTaskModal from "@/components/task/ViewTaskModal";
 import { useQuery } from "@tanstack/react-query";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
-
+import { Navigate, useNavigate, useParams, Link } from "react-router-dom";
 
 export const ProjectDetailsView = () => {
   //Leo el id con useParams
   const params = useParams();
-  const projectId = params.projectId! //es la forma de decirle a Ts que projectId existe-. ! y no romper la regla de los hooks de primero instanciar los useSomething y luego los if de guard= antes estaba const {projectId} = useParamas() if(!projectId) return p proyecto no encontrado p
+  const projectId = params.projectId!; //es la forma de decirle a Ts que projectId existe-. ! y no romper la regla de los hooks de primero instanciar los useSomething y luego los if de guard= antes estaba const {projectId} = useParamas() if(!projectId) return p proyecto no encontrado p
   //Instancio useNavigate para inyectar en la URL datos | click en agregar tarea
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   //UseQuery  | GET para obtener los datos del proyecto
   const { data, isError, isLoading } = useQuery({
     queryKey: ["projectDetails", projectId],
     queryFn: () => editProjectById(projectId),
     retry: false,
   });
-  
+
   //Despues de los hooks van los guard
   if (isError) return <Navigate to={"/404"} />;
   if (isLoading) return "Cargando...";
@@ -32,20 +31,21 @@ export const ProjectDetailsView = () => {
           <button
             type="button"
             className="bg-purple-400 hover:bg-purple-500 px-10 py-3 text-white text-xl font-bold cursor-pointer transition-colors"
-            onClick={()=> navigate(location.pathname + "?newTask=true")}
+            onClick={() => navigate(location.pathname + "?newTask=true")}
           >
             Agregar Tarea
           </button>
+          <Link className="bg-fuchsia-600 hover:bg-fuchsia-700 px-10 py-3 text-white text-xl font-bold cursor-pointer transition-colors" to={'team'}>Colaboradores</Link>
         </nav>
         {/* Lista de tareas | le mando por props */}
         <TaskList tasks={data.tasks} />
-        
+
         {/* Modal para crear Tareas */}
-        <AddTaskModal/>
+        <AddTaskModal />
         {/* Componente para Obtener primero los datos de la tarea y desde ahi llamar al modal de edicion */}
-        <EditTaskData/>
+        <EditTaskData />
         {/* Modal para Ver Tarea | Reacciona a la URL */}
-        <ViewTaskModal/>
+        <ViewTaskModal />
       </>
     );
 };
@@ -82,8 +82,6 @@ navigate(location.pathname + "?newTask=true")} esta linea usa location de la api
  
      })
 
-
-
-
+ - Incluimos la feature de agregar colaboradores en esta vista: usamos un modal para agregar colaboradores al igual que hicimos para agregar tareas. Usamos Link porque user va a 'navegar' a la vista ProjectTeamView . el to={'team'} inyecta ese string al final de la URL actual por eso no hace falta escribir toda la ruta como esta en el router
 
  */
