@@ -78,6 +78,20 @@ export const userSchema = authSchema.pick({
 //este type lo usamos en authAPI - getUser- es el type de la respuesta de la api
 export type User = z.infer<typeof userSchema>
 
+/* Team */
+export const teamSchema = userSchema.pick({
+  'name': true,
+  'email': true,
+  '_id': true
+})
+
+//creamos el schema -- ahora el type a partir del schema-- siempre se repite --
+
+export type Team = z.infer<typeof teamSchema>
+
+//creamos type para el formulario de agregar colaborador porque viene de AFUERA DEL CODIGO
+export type TeamMemberForm = Pick<Team, 'email'>
+
 
 /***
  * Importamos todo {z } de zod
@@ -96,7 +110,9 @@ export type User = z.infer<typeof userSchema>
  *
  * Cuando vimos que hacia falta un campo nuevo en el schema de authSchema --> el token-- lo agregamos, le asignamos string y CREAMOS un nuevo type a partir de ese schema, siempre hay un schema general y luego types que pickean de ahí.. lo picotean... para tener custom types a medida que lo requerimos | en este caso el type Token
  *
- *
+ * Para Team, hacemos lo mismo. Creamos un type a partir de userSchema, lo pickeamos por si crece userSchema no me afecta en Team, ejemplo: agregamos un avatar a user -- eso no hace falta en Team por eso usamos Pick. Y tambien un type para el formulario de agregar colaborador porque sin eso Ts se queja... 
+ * 
+ *        Una regla práctica: si un valor viene de afuera de tu código (API, formulario, props), tipalo. Si lo creás vos adentro con un valor que TypeScript ya entiende, dejalo inferir.
  *
  *
  *
