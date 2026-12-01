@@ -79,7 +79,7 @@ export const userSchema = authSchema.pick({
 export type User = z.infer<typeof userSchema>
 
 /* Team */
-export const teamSchema = userSchema.pick({
+export const teamMemberSchema = userSchema.pick({
   'name': true,
   'email': true,
   '_id': true
@@ -87,10 +87,10 @@ export const teamSchema = userSchema.pick({
 
 //creamos el schema -- ahora el type a partir del schema-- siempre se repite --
 
-export type Team = z.infer<typeof teamSchema>
+export type TeamMember = z.infer<typeof teamMemberSchema>
 
 //creamos type para el formulario de agregar colaborador porque viene de AFUERA DEL CODIGO
-export type TeamMemberForm = Pick<Team, 'email'>
+export type TeamMemberForm = Pick<TeamMember, 'email'>
 
 
 /***
