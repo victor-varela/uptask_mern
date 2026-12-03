@@ -394,4 +394,8 @@ En create project sera: user.manager = req.user.id
 
 50- Volvemos al frontend- En router agreamos ProjectTeamView.tsx - Vamos a entar en esa vista DESDE la vista ProjectTeamView que es donde tiene el boton para agregar tarea - inluimos el boton de agregar colaborador - la logica de agregar es similar a la de tarea == Un MODAL apoyandonos el la URL - 
 
-51- Copiamos los gist del profe para los modals que salen en ProjectTeamView | el modal tiene un formulario por eso debemos crear un type | en /types
+51- Copiamos los gist del profe para los modals que salen en ProjectTeamView | el modal tiene un formulario por eso debemos crear un type | en /types | implementamos la funcionalidad con la Rest API para agregar los colaboradores..
+
+52- Asi como agrupamos las rutas en la API para TEAM, hacemos lo mismo en el frontend /api/TeamApi.ts -- ahi estan la api Fns que usa el frontend
+
+53- Usamos un concepto NUEVO -- mutation -- antes usabamos la funcion mutate en el componente para a partir de onSucces hacer una accion en el componente.. ahora queremos RENDERIZAR, LISTAR lo que trae la API.. En 'agregar colaborador' hacemos un POST y nos trae DATOS.. esa dinamica nueva la maneja -- mutation -- con mutation.siPending , etc.. eso nos permite mostar o usar los datos en la UI.

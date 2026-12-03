@@ -113,7 +113,20 @@ export type TeamMemberForm = Pick<TeamMember, 'email'>
  * Para Team, hacemos lo mismo. Creamos un type a partir de userSchema, lo pickeamos por si crece userSchema no me afecta en Team, ejemplo: agregamos un avatar a user -- eso no hace falta en Team por eso usamos Pick. Y tambien un type para el formulario de agregar colaborador porque sin eso Ts se queja... 
  * 
  *        Una regla práctica: si un valor viene de afuera de tu código (API, formulario, props), tipalo. Si lo creás vos adentro con un valor que TypeScript ya entiende, dejalo inferir.
- *
+ * ¿pero las props estan en mi codigo, no, entonces por que tiparlas?:
+ * 
+ * Tenés razón, y mi criterio estaba mal formulado. Las props no vienen de afuera de tu código, pero sí cruzan un límite: el que hay entre dos componentes.
+
+Un componente es una función, y las props son sus parámetros. TypeScript no puede adivinar qué recibe NavMenu, porque lo puede llamar cualquier componente, desde cualquier lugar. Por eso, igual que tipás login(formData: UserLoginForm), tipás las props: NavMenu({ name }: NavMenuProps).
+
+Tipar las props le sirve en dos direcciones:
+
+Dentro de NavMenu, TypeScript sabe que name es un string, así que te autocompleta y te avisa si hacés algo inválido.
+En el padre (AppLayout), te avisa si olvidás pasar name, o si pasás algo que no es un string. Por ejemplo, el error de {data} que tuviste habría sido más claro con <NavMenu name={data} />: TypeScript te hubiera dicho que un objeto no es un string.
+ * 
+ * Una forma mejor de decirlo, entonces: tipás todo lo que dos piezas de código intercambian y que una no puede deducir de la otra: componente padre e hijo, tu frontend y la API, una función y quien la llama.
+
+La diferencia con los datos de la API es el tipo de garantía. Lo que viene de la API puede traer cualquier cosa en tiempo de ejecución, por eso lo validás con Zod. En cambio, las props las controlás vos en tu propio código, así que el tipo escrito alcanza, sin validación extra.
  *
  *
  *

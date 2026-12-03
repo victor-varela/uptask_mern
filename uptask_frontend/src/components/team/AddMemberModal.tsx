@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from "@headlessui/react";
 import { useLocation, useNavigate } from "react-router-dom";
+import AddMemberForm from "./AddMemberForm";
 
 export default function AddMemberModal() {
   const location = useLocation();
@@ -49,6 +50,8 @@ export default function AddMemberModal() {
                   </p>
 
                   {/* renderizo el formulario */}
+
+                  <AddMemberForm />
                   
                 </DialogPanel>
               </TransitionChild>
@@ -62,7 +65,7 @@ export default function AddMemberModal() {
 
 /**
  * Funciona como el de AddTaskModal.. toma la variable que inyectamos en URL cambia show=true
- * 
- * 
- * 
+ *
+ *
+ *
  */
