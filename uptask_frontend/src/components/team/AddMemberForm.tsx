@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import ErrorMessage from "../ErrorMessage";
 import type { TeamMemberForm } from "@/types";
 import { findUserByEmail } from "@/api/TeamAPI";
+import { SearchResult } from "./SearchResult";
 
 export default function AddMemberForm() {
   const initialValues: TeamMemberForm = {
@@ -62,10 +63,8 @@ export default function AddMemberForm() {
       {/* Pintamos lo que devuelve la mutacion - por eso mutation y no solo mutate */}
       <div className="mt-10">
         {mutation.isPending && <p className="text-center">cargando...</p>}
-        {mutation.error && <p className="text-center">{mutation.error.message}</p> }
-
-
-        
+        {/* Renderizamos un componente para mostar la busqueda- le paso user */}
+        {mutation.data && <SearchResult user={mutation.data} />}
       </div>
     </>
   );
@@ -73,10 +72,10 @@ export default function AddMemberForm() {
 
 /**
  *  Introducimos un nuevo concepto -- mutation -- porque este formulario envia un dato: email y a diferencia de los otros forms que damos un mensaje de exito, la api nos DEVULEVE DATOS que quermos mostrar/listar en la UI por eso usamos mutation y NO mutate. Mutation devuelve el objeto de toda la mutacion y ahi viven esos datos que devuelve la api. En mutation obtenemos el resultado de una consulta cuando hacemos una mutacion.. en mutate solo envia los datos. mutate es un metodo DENTRO de mutation-
- * 
+ *
  * Una vez que tenemos lo que DEVUELVE una mutacion lo podemos pintar en la UI
  *
- * mutation.isPending | mutation.error | mutation.data --> vienen siendo los onEror y onSucces cuando usamos mutate-- pero eso lo haciamos para mandar un TOAST -- ahora lo queremos IMPIRIMIR EN LA UI -- por eso usamos mutation.isPending- error- data -  en un el JSX-- 
+ * mutation.isPending | mutation.error | mutation.data --> vienen siendo los onEror | isLoading | onSucces cuando usamos mutate-- pero eso lo haciamos para mandar un TOAST -- ahora lo queremos IMPIRIMIR EN LA UI -- por eso usamos mutation.isPending- error- data -  en un el JSX-- . Usamos un componente para mostar los datos del colaborador, cosa de estilo del profe, para modularizar
  *
  *
  *
