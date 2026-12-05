@@ -31,6 +31,13 @@ export default function AddMemberForm() {
     mutation.mutate(data);
   };
 
+  const resetData = ()=>{
+    //reset de useForm
+    reset()
+    //reset de useMutation
+    mutation.reset()
+  }
+
   return (
     <>
       <form className="mt-10 space-y-5" onSubmit={handleSubmit(handleSearchUser)} noValidate>
@@ -64,7 +71,7 @@ export default function AddMemberForm() {
       <div className="mt-10">
         {mutation.isPending && <p className="text-center">cargando...</p>}
         {/* Renderizamos un componente para mostar la busqueda- le paso user */}
-        {mutation.data && <SearchResult user={mutation.data} />}
+        {mutation.data && <SearchResult user={mutation.data} reset={resetData} />}
       </div>
     </>
   );
@@ -77,7 +84,7 @@ export default function AddMemberForm() {
  *
  * mutation.isPending | mutation.error | mutation.data --> vienen siendo los onEror | isLoading | onSucces cuando usamos mutate-- pero eso lo haciamos para mandar un TOAST -- ahora lo queremos IMPIRIMIR EN LA UI -- por eso usamos mutation.isPending- error- data -  en un el JSX-- . Usamos un componente para mostar los datos del colaborador, cosa de estilo del profe, para modularizar
  *
- *
+ * resetData--> limpia el form y el resultado de la mutacion desde aca pero la invoca el HIJO SearchResult.tsx por eso la envio por props
  *
  *
  *
