@@ -399,3 +399,5 @@ En create project sera: user.manager = req.user.id
 52- Asi como agrupamos las rutas en la API para TEAM, hacemos lo mismo en el frontend /api/TeamApi.ts -- ahi estan la api Fns que usa el frontend
 
 53- Usamos un concepto NUEVO -- mutation -- antes usabamos la funcion mutate en el componente para a partir de onSucces hacer una accion en el componente.. ahora queremos RENDERIZAR, LISTAR lo que trae la API.. En 'agregar colaborador' hacemos un POST y nos trae DATOS.. esa dinamica nueva la maneja -- mutation -- con mutation.siPending , etc.. eso nos permite mostar o usar los datos en la UI.
+
+54- Mostramos los colaboradores en ProjectTeamView- escribimos la api fn getProjectTeam - usamos useQuery de tanstak para cachear en la vista y manejar el llamado a la api fn.

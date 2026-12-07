@@ -1,5 +1,5 @@
 import api from "@/lib/axios";
-import type { Project, TeamMember, TeamMemberForm } from "@/types";
+import { teamMembersSchema, type Project, type TeamMember, type TeamMemberForm } from "@/types";
 import { isAxiosError } from "axios";
 
 export async function findUserByEmail({
@@ -27,6 +27,25 @@ export async function addUserToProject({ projectId, id }: { projectId: Project["
     const url = `projects/${projectId}/team`;
     const { data } = await api.post(url, { id }); //{id} porque va el dato solo, no como la fn anterior que iba dentro de formData que YA es un Object
     return data;
+  } catch (error) {
+    if (isAxiosError(error) && error.response) {
+      throw new Error(error.response.data.error);
+    }
+  }
+}
+
+export async function getProjectTeam(projectId: Project["_id"]) {
+  try {
+    const url = `projects/${projectId}/team`;
+    const { data } = await api(url);
+    //como esto es un GET- validamos la respuesta de la API - usamos el schema creado en types/index.ts
+    const response = teamMembersSchema.safeParse(data);
+    if (response.success) {
+      return response.data;
+    }
+    //prevenimos error del servidor
+    console.log(response.error); //para debug
+    throw new Error("Error inesperado del servidor");
   } catch (error) {
     if (isAxiosError(error) && error.response) {
       throw new Error(error.response.data.error);

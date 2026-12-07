@@ -53,7 +53,7 @@ const authSchema = z.object({
   email: z.email(),
   password: z.string(),
   password_confirmation: z.string(),
-  token:z.string()
+  token: z.string(),
 });
 
 type Auth = z.infer<typeof authSchema>;
@@ -61,37 +61,41 @@ export type UserLoginForm = Pick<Auth, "email" | "password">;
 //Creamos type para el registro de usarios => que necesita? name, email, password y confirmation_password
 export type UserRegistrationForm = Pick<Auth, "name" | "email" | "password" | "password_confirmation">;
 //Creamos type para validacion de token
-export type ConfirmToken = Pick<Auth, "token">
+export type ConfirmToken = Pick<Auth, "token">;
 //Creamos type para reenvio de codigo
-export type RequestConfirmationCodeForm = Pick<Auth, "email">
+export type RequestConfirmationCodeForm = Pick<Auth, "email">;
 //Creamos type para formulario forgot-password
-export type ForgotPasswordForm = Pick<Auth, "email">
+export type ForgotPasswordForm = Pick<Auth, "email">;
 //Creamos type para formulario de newPassword
-export type NewPasswordForm = Pick<Auth, "password" |"password_confirmation" | "token">
+export type NewPasswordForm = Pick<Auth, "password" | "password_confirmation" | "token">;
 
 //User - creamos schema user para la validacion de usuario logeado- Nos apoyamos en authSchema y con pick 'pickeamos' lo que queremos para no repetir codigo
-export const userSchema = authSchema.pick({
-  'name':true,
-  'email':true
-}).extend({'_id':z.string()})
+export const userSchema = authSchema
+  .pick({
+    name: true,
+    email: true,
+  })
+  .extend({ _id: z.string() });
 
 //este type lo usamos en authAPI - getUser- es el type de la respuesta de la api
-export type User = z.infer<typeof userSchema>
+export type User = z.infer<typeof userSchema>;
 
 /* Team */
 export const teamMemberSchema = userSchema.pick({
-  'name': true,
-  'email': true,
-  '_id': true
-})
+  name: true,
+  email: true,
+  _id: true,
+});
 
 //creamos el schema -- ahora el type a partir del schema-- siempre se repite --
 
-export type TeamMember = z.infer<typeof teamMemberSchema>
+export type TeamMember = z.infer<typeof teamMemberSchema>;
 
 //creamos type para el formulario de agregar colaborador porque viene de AFUERA DEL CODIGO
-export type TeamMemberForm = Pick<TeamMember, 'email'>
+export type TeamMemberForm = Pick<TeamMember, "email">;
 
+//a partir del teamMemberSchema creamos otro schema en plurar teamMemebersSchema - un array de teamMember para los datos que traemos en getProjectTeam (la api fn) que valide la data de la API - esto nos sirve en la api fn para un safeParse
+export const teamMembersSchema = z.array(teamMemberSchema);
 
 /***
  * Importamos todo {z } de zod
@@ -128,7 +132,7 @@ En el padre (AppLayout), te avisa si olvidás pasar name, o si pasás algo que n
 
 La diferencia con los datos de la API es el tipo de garantía. Lo que viene de la API puede traer cualquier cosa en tiempo de ejecución, por eso lo validás con Zod. En cambio, las props las controlás vos en tu propio código, así que el tipo escrito alcanza, sin validación extra.
  *
- *
+ * En las query tipo GET-- vamos a necesitar un schema para hacer un safeParse- por eso definimos el schema de acuerdo a lo que SABEMOS que devuelve la API o lo que DEBERIA devolver la API- en getProjectTeam usamos ese schema (por ejemplo) tambien en las api fn que tengan un get y ese get traiga DATOS y no solo un texto para mostrar un toast. el projectTeam es un array de email, name, _id por eso hacemos el schema a partir de uno en SINGULAR a uno PLURAL | DE UN OBJECT A UN ARRAY DE OBJECTS |
  *
  *
  */
