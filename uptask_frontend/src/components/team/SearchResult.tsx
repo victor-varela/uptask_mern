@@ -1,6 +1,6 @@
 import { addUserToProject } from "@/api/TeamAPI";
 import type { TeamMember } from "@/types";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -12,6 +12,8 @@ export const SearchResult = ({ user, reset }: SearchResultProps) => {
   //extraemos projectId de params y ! para que no se queje Ts
   const params = useParams();
   const projectId = params.projectId!;
+  //para invalidar la query y refrescar la UI
+  const queryClient = useQueryClient()
   //para cerrar el modal
   const navigate = useNavigate();
   const { mutate } = useMutation({
@@ -20,6 +22,8 @@ export const SearchResult = ({ user, reset }: SearchResultProps) => {
       toast.error(error.message);
     },
     onSuccess: data => {
+      //invalidamos queryKey
+      queryClient.invalidateQueries({queryKey:['projectTeam', projectId]})
       toast.success(data);
       reset();
       //el replace:true elimina lo utlimo de la URL y como la UI reacciona a la URL cierra el modal 'Replace the current entry in the history stack instead of pushing a new one'

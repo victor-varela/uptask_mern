@@ -1,15 +1,17 @@
-import { getProjectTeam } from "@/api/TeamAPI";
+import { getProjectTeam, removeUserFromProject } from "@/api/TeamAPI";
 import AddMemberModal from "@/components/team/AddMemberModal";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, Navigate } from "react-router-dom";
-import {Fragment} from 'react';
-import {Menu, MenuButton, MenuItem, MenuItems, Transition} from '@headlessui/react'
-import {EllipsisVerticalIcon} from '@heroicons/react/20/solid'
+import { Fragment } from "react";
+import { Menu, MenuButton, MenuItem, MenuItems, Transition } from "@headlessui/react";
+import { EllipsisVerticalIcon } from "@heroicons/react/20/solid";
+import { toast } from "react-toastify";
 
 export const ProjectTeamView = () => {
   const navigate = useNavigate();
   const params = useParams();
   const projectId = params.projectId!; //para que Ts no se queje !
+  const queryClient = useQueryClient();
 
   //useQuery para GET obtener los colaboradores
   const { data, isLoading, isError } = useQuery({
@@ -19,9 +21,21 @@ export const ProjectTeamView = () => {
     retry: false,
   });
 
+  //eliminar colaborador - mutate
+  const { mutate } = useMutation({
+    mutationFn: removeUserFromProject,
+    onError: error => {
+      toast.error(error.message);
+    },
+    onSuccess: data => {
+      //refrescamos /reFetch otro fecth state usando invalidateQueries
+      queryClient.invalidateQueries({ queryKey: ["projectTeam", projectId] });
+      toast.success(data);
+    },
+  });
+
   if (isLoading) return "Cargando...";
   if (isError) return <Navigate to={"/404"} />;
-  console.log(data);
 
   if (data)
     return (
@@ -72,7 +86,14 @@ export const ProjectTeamView = () => {
                     >
                       <MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white py-2 shadow-lg ring-1 ring-gray-900/5 focus:outline-none">
                         <MenuItem>
-                          <button type="button" className="block px-3 py-1 text-sm leading-6 text-red-500">
+                          <button
+                            type="button"
+                            className="block px-3 py-1 text-sm leading-6 text-red-500"
+                            onClick={() =>
+                              window.confirm(`Confirmar eliminar a ${member.name} del proyecto?`) &&
+                              mutate({ projectId, userId: member._id })
+                            }
+                          >
                             Eliminar del Proyecto
                           </button>
                         </MenuItem>
@@ -96,9 +117,9 @@ export const ProjectTeamView = () => {
 /**
  * Esta vista tiene punto en comun con la de agregar tareas- usa un modal para agregar colaborador- usa params para tomar el projectId y navegar entre vistas. addMember es lo que lanza el modal -> en tareas era newTask
  *
+ * Eliminar colaborador - usamos mutate-  por que? voy a cambiar algo en la DB voy a eliminar, eso es una mutacion- si fuera a consultar nada mas seria useQUery, que tambien lo hago en este componente. entonces voy a eliminar? entonces mutate- si uso mutate debo tener una api fn, etc,etc
  *
- *
- *
+ * APlicamos invalidateQueries para refrescar los cambios.
  *
  *
  */

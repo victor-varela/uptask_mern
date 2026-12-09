@@ -7,15 +7,14 @@ export class ProjectController {
   static getAllProjects = async (req: Request, res: Response) => {
     try {
       const projects = await Project.find({
-        $or:[
-          {
-            manager: {$in: req.user._id}
-          }
-        ]
-      }); //tiene un objeto (  {}  ) porque se van a agregar params para buscar proyectos mas adelante | llego el momento de agregar params o condiciones para lo que va a buscar mongoose. Debemos buscar los projects que user este "autorizado" $or:[ { manager: { $in: req.user._id } } ]
+        $or: [
+          { manager: { $in: req.user._id } },
+          {team: req.user._id}
+        ],
+      }); //tiene un objeto (  {}  ) porque se van a agregar params para buscar proyectos mas adelante | llego el momento de agregar params o condiciones para lo que va a buscar mongoose. Debemos buscar los projects que user este "autorizado" $or:[ { manager: { $in: req.user._id } } ] | tambien debemos buscar los projects que user sea parte del equipo - team -
       res.json(projects);
     } catch (error) {
-      console.log(error);
+      res.status(500).json({error: 'Hubo un error'})
     }
   };
 
@@ -32,10 +31,10 @@ export class ProjectController {
         return res.status(404).json({ error: error.message });
       }
 
-      //DESPUES -Verificamos "autorizacion" 
+      //DESPUES -Verificamos "autorizacion" y si es colaborador- si NO ! esta incluido en el team -->'accion no valida'
 
-          //.toString porque ._id son ObjectId de mongoDb
-      if(project.manager.toString() !== req.user._id.toString()){
+      //.toString porque ._id son ObjectId de mongoDb
+      if (project.manager.toString() !== req.user._id.toString()&& !project.team.includes(req.user._id)) {
         const error = new Error("Accion no valida");
         return res.status(404).json({ error: error.message });
       }
@@ -64,9 +63,9 @@ export class ProjectController {
       }
 
       //verificamos autorizacion
-      if(project.manager.toString() !== req.user._id.toString()){
-        const error = new Error('Accion no Valida. Solo el Manager puede realizar esta accion.')
-        return res.status(404).json({error: error.message})
+      if (project.manager.toString() !== req.user._id.toString()) {
+        const error = new Error("Accion no Valida. Solo el Manager puede realizar esta accion.");
+        return res.status(404).json({ error: error.message });
       }
       //Asignamos manualmente
       project.projectName = projectName;
@@ -86,8 +85,7 @@ export class ProjectController {
     const project = new Project(req.body);
 
     //Asignamos manager al proyecto | El modelo ya tiene esa propiedad. la asignamos con la data que viajo por el req.
-    project.manager = req.user._id
-    
+    project.manager = req.user._id;
 
     // if(true){
     //   const error = new Error('Proyecto no encontrado')
@@ -117,9 +115,9 @@ export class ProjectController {
 
       //Aca van verificaciones previas a eliminar: si user tiene los permisos, etc..
       //verificamos autorizacion
-      if(project.manager.toString() !== req.user._id.toString()){
-        const error = new Error('Accion no Valida. Solo el Manager puede realizar esta accion.')
-        return res.status(404).json({error: error.message})
+      if (project.manager.toString() !== req.user._id.toString()) {
+        const error = new Error("Accion no Valida. Solo el Manager puede realizar esta accion.");
+        return res.status(404).json({ error: error.message });
       }
       // aca obtenemos los campos manualmente
 

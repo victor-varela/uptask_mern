@@ -73,16 +73,16 @@ export class TeamMemberController {
   }
 
   static removeMemberById = async (req: Request, res: Response) => {
-    const { id } = req.body;
+    const { userId } = req.params
     try {
       //prevenimos que id que recibo exista en el proyecto ANTES de eliminar- filtrar | la fomra para encontrar si usamos ! es la forma para saber que no existe. La fuente de verdad es el proyecto no que el usuario exista por eso no lo busco en User
 
-      if (!req.project.team.some(teamMember => teamMember.toString() === id)) {
+      if (!req.project.team.some(teamMember => teamMember.toString() === userId)) {
         const error = new Error("El usuario no existe en el proyecto");
         return res.status(404).json({ error: error.message });
       }
       //filtramos--> siempre el delete es un .filter | no hace falta toString porque el id lo toma del request.body que ahi esta como string
-      req.project.team = req.project.team.filter(teamMember => teamMember.toString() !== id);
+      req.project.team = req.project.team.filter(teamMember => teamMember.toString() !== userId);
 
       //guardo
       await req.project.save();

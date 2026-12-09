@@ -151,8 +151,8 @@ router.post("/:projectId/team",
 )
 
 //Para eliminar el colaborador
-router.delete("/:projectId/team",
-  body("id").isMongoId().withMessage("Id no valido"),
+router.delete("/:projectId/team/:userId",
+  param("userId").isMongoId().withMessage("Id no valido"),
   handlerInputErrors,
   TeamMemberController.removeMemberById
 )

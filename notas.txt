@@ -401,3 +401,18 @@ En create project sera: user.manager = req.user.id
 53- Usamos un concepto NUEVO -- mutation -- antes usabamos la funcion mutate en el componente para a partir de onSucces hacer una accion en el componente.. ahora queremos RENDERIZAR, LISTAR lo que trae la API.. En 'agregar colaborador' hacemos un POST y nos trae DATOS.. esa dinamica nueva la maneja -- mutation -- con mutation.siPending , etc.. eso nos permite mostar o usar los datos en la UI.
 
 54- Mostramos los colaboradores en ProjectTeamView- escribimos la api fn getProjectTeam - usamos useQuery de tanstak para cachear en la vista y manejar el llamado a la api fn.
+
+55- Eliminamos colaborador del proyecto | usamos mutate y una api fn .delete | removeUserFromProject | usamos invalidateQueries para refrescar en ProjectTeamView y en SearchResult
+
+56- Empezamos con el 'filtro' en las vistas: los colaboradores TAMBIEN pueden ver los proyectos en donde trabajan o estan incluidos. Agregamos esas condiciones en los controller | backend/controllers/ProjectController.ts -> 
+
+getAllProjects = async (req: Request, res: Response) => {
+    try {
+      const projects = await Project.find({
+        $or: [
+          { manager: { $in: req.user._id } },
+          {team: req.user._id}
+        ],
+      });
+
+    tambien en getProjectById --> si NO esta inluido user en team-- > 'accion no valida' 
