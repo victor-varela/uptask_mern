@@ -1,52 +1,5 @@
 import { z } from "zod";
 
-/** Projects */
-//Declaramos el schema que sabemos que vamos a usar para las consultas con axios a la API-- las respuestas--
-
-export const projectSchema = z.object({
-  _id: z.string(),
-  projectName: z.string(),
-  clientName: z.string(),
-  description: z.string(),
-});
-
-//Creamos schema para DasboardView--> vamos a validar que la api nos devuelve un ARRAY con los campos y los types correctos
-export const dashboardViewSchema = z.array(
-  projectSchema.pick({
-    _id: true,
-    projectName: true,
-    clientName: true,
-    description: true,
-  }),
-);
-
-export type Project = z.infer<typeof projectSchema>;
-export type ProjectFormData = Pick<Project, "clientName" | "projectName" | "description">;
-
-/*Task*/
-/**
- * Hacemos lo mismo que con projects- CONTRATO DE DATOS== la forma que ESPERO recibir de la API- luego los types derivados- Herramienta ZOD para la validacion del cliente, mejor UX/UI- ¿como son los datos que espero recibir de Task? lo veo en el backend. src/models/taks ahi esta la FORMA de Task en el schema.- a diferencia del schema del backend aca le agregamos el campo id ¿por que? porque en el backend el schema se usa para el modelo, el modelo cuando es usado en el controller y crea una tarea, mongoose crea ahi su id | LO MISMO CON EL ID EN PROJECTS, es la misma razon. Entonces ese campo id se incorpora en el schema con mongoose pero aca en el front ya ese id existe por eso lo contemplamos en el schema. el status es un type distinto, lo tomamos ayudandonos del que hicimos en el backend
- */
-
-//Creamos schema de la propiedad status=> Zod para validar la respuesta
-export const taskStatusSchema = z.enum(["pending", "onHold", "inProgress", "underReview", "completed"]);
-
-//Creamos schema para task=> Zod para validar respuesta- createdAt y updatedAt son fechas pero vienen como strings
-export const taskSchema = z.object({
-  _id: z.string(),
-  name: z.string(),
-  description: z.string(),
-  project: z.string(),
-  status: taskStatusSchema,
-  createdAt: z.string(),
-  updatedAt: z.string(),
-});
-
-//Creamos type de task ==> Ts para que no se queje y me de autocompletado
-export type Task = z.infer<typeof taskSchema>;
-//Creamos type de taskFormData porque hay un formulario para crear tarea y definimos lo que vamos a requerir: nombre y descripcion de la tarea
-export type TaskFormData = Pick<Task, "name" | "description">;
-
 //Auth & User - Estos son los datos que se manejan en create-account | esos datos VAN hacia la api y esto nos sirve para tiparlos | nos apoyamos en el schema para generar el type Auth y de este type Auth usamos Pick para crear el type UserLoginForm.. que es lo que vamos a usar en LoginView.tsx | authSchema es lo mas general en el mundo de los datos de auth --> con Pick tomamos "pickeamos" lo que queremos.
 const authSchema = z.object({
   name: z.string(),
@@ -79,6 +32,60 @@ export const userSchema = authSchema
 
 //este type lo usamos en authAPI - getUser- es el type de la respuesta de la api
 export type User = z.infer<typeof userSchema>;
+
+
+/** Projects */
+//Declaramos el schema que sabemos que vamos a usar para las consultas con axios a la API-- las respuestas-- | agrego manager al schema
+
+export const projectSchema = z.object({
+  _id: z.string(),
+  projectName: z.string(),
+  clientName: z.string(),
+  description: z.string(),
+  manager: z.string()
+});
+
+//Creamos schema para DasboardView--> vamos a validar que la api nos devuelve un ARRAY con los campos y los types correctos | agregamos manager al schema para saber si puede editar | eliminar proyectos en dashboardView -> viene de previa actualizacion de projectSchema
+export const dashboardViewSchema = z.array(
+  projectSchema.pick({
+    _id: true,
+    projectName: true,
+    clientName: true,
+    description: true,
+    manager: true
+  }),
+);
+
+export type Project = z.infer<typeof projectSchema>;
+export type ProjectFormData = Pick<Project, "clientName" | "projectName" | "description">;
+
+/*Task*/
+/**
+ * Hacemos lo mismo que con projects- CONTRATO DE DATOS== la forma que ESPERO recibir de la API- luego los types derivados- Herramienta ZOD para la validacion del cliente, mejor UX/UI- ¿como son los datos que espero recibir de Task? lo veo en el backend. src/models/taks ahi esta la FORMA de Task en el schema.- a diferencia del schema del backend aca le agregamos el campo id ¿por que? porque en el backend el schema se usa para el modelo, el modelo cuando es usado en el controller y crea una tarea, mongoose crea ahi su id | LO MISMO CON EL ID EN PROJECTS, es la misma razon. Entonces ese campo id se incorpora en el schema con mongoose pero aca en el front ya ese id existe por eso lo contemplamos en el schema. el status es un type distinto, lo tomamos ayudandonos del que hicimos en el backend
+ */
+
+//Creamos schema de la propiedad status=> Zod para validar la respuesta
+export const taskStatusSchema = z.enum(["pending", "onHold", "inProgress", "underReview", "completed"]);
+
+//Creamos schema para task=> Zod para validar respuesta- createdAt y updatedAt son fechas pero vienen como strings
+export const taskSchema = z.object({
+  _id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  project: z.string(),
+  status: taskStatusSchema,
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+//Creamos type de task ==> Ts para que no se queje y me de autocompletado
+export type Task = z.infer<typeof taskSchema>;
+//Creamos type de taskFormData porque hay un formulario para crear tarea y definimos lo que vamos a requerir: nombre y descripcion de la tarea
+export type TaskFormData = Pick<Task, "name" | "description">;
+
+
+
+
 
 /* Team */
 export const teamMemberSchema = userSchema.pick({

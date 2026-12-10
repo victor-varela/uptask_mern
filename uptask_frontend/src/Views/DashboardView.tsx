@@ -2,12 +2,17 @@ import { deleteProject, getProjects } from "@/api/ProjectAPI";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Fragment } from "react";
-import { Menu, Transition, MenuItem, MenuItems, MenuButton } from "@headlessui/react";
+import { Menu, Transition, MenuItem, MenuItems, MenuButton, Button } from "@headlessui/react";
 import { EllipsisVerticalIcon } from "@heroicons/react/20/solid";
 import { toast } from "react-toastify";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function DashboardView() {
+  //instancio use de useAuth para saber si user y manager son iguales y mostrar las acciones autorizadas editar | eliminar | ==> renombramos data: user - isLoading : isUserLoading porque tenemos los mismos nombres en el useQuery.
+
+  const { data: user, isLoading: isUserLoading } = useAuth();
+
   //Implementamos invalidateQueries para refrescar el state
   const queryClient = useQueryClient();
   //Implementamos useQuery-> Obtener Projectos
@@ -29,9 +34,11 @@ export default function DashboardView() {
     },
   });
 
-  if (isLoading) return "cargando...";
+  //esperamos que la mutacion (isLoading) y useAuth (isUserLoading) terminen
+  if (isLoading && isUserLoading ) return "cargando...";
 
-  if (data)
+  //verificamos que data y user existen y retornamos el componente
+  if (data && user)
     return (
       <>
         <h1 className="text-5xl font-black">Mis proyectos</h1>
@@ -51,7 +58,10 @@ export default function DashboardView() {
               <li key={project._id} className="flex justify-between gap-x-6 px-5 py-10">
                 <div className="flex min-w-0 gap-x-4">
                   <div className="min-w-0 flex-auto space-y-2">
-                    <Link to={`/projects/${project._id}`} className="text-gray-600 cursor-pointer hover:underline text-3xl font-bold">
+                    <Link
+                      to={`/projects/${project._id}`}
+                      className="text-gray-600 cursor-pointer hover:underline text-3xl font-bold"
+                    >
                       {project.projectName}
                     </Link>
                     <p className="text-sm text-gray-400">Cliente: {project.clientName}</p>
@@ -75,31 +85,35 @@ export default function DashboardView() {
                     >
                       <MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white py-2 shadow-lg ring-1 ring-gray-900/5 focus:outline-none">
                         <MenuItem>
-                          <Link to={`/projects/${project._id}`} className="block px-3 py-1 text-sm leading-6 text-gray-900">
+                          <Link
+                            to={`/projects/${project._id}`}
+                            className="block px-3 py-1 text-sm leading-6 text-gray-900"
+                          >
                             Ver Proyecto
                           </Link>
                         </MenuItem>
-                        <MenuItem>
-                          <Link
-                            to={`/projects/${project._id}/edit`}
-                            className="block px-3 py-1 text-sm leading-6 text-gray-900"
-                          >
-                            Editar Proyecto
-                          </Link>
-                        </MenuItem>
-                        <MenuItem>
-                          <button
-                            type="button"
-                            className="block px-3 py-1 text-sm leading-6 text-red-500"
-                            onClick={() => {
-                              if (window.confirm(`¿Confirmas que quieres eliminar: ${project.projectName}?`)) {
-                                mutate(project._id);
-                              }
-                            }}
-                          >
-                            Eliminar Proyecto
-                          </button>
-                        </MenuItem>
+                        {/* MUESTRO ACCIONES EDITAR | ELIMINAR SOLO A MANAGER - COMPARO MANAGER CON USERAUTH */}
+                        {project.manager === user._id && (
+                          <>
+                            <MenuItem>
+                              <Link
+                                to={`/projects/${project._id}/edit`}
+                                className="block px-3 py-1 text-sm leading-6 text-gray-900"
+                              >
+                                Editar Proyecto
+                              </Link>
+                            </MenuItem>
+                            <MenuItem>
+                              <Button
+                                type="button"
+                                className="block px-3 py-1 text-sm leading-6 text-red-500"
+                                onClick={() => mutate(project._id)}
+                              >
+                                Eliminar Proyecto
+                              </Button>
+                            </MenuItem>
+                          </>
+                        )}
                       </MenuItems>
                     </Transition>
                   </Menu>
