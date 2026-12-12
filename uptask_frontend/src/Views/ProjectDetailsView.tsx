@@ -3,6 +3,8 @@ import AddTaskModal from "@/components/task/AddTaskModal";
 import EditTaskData from "@/components/task/EditTaskData";
 import TaskList from "@/components/task/TaskList";
 import ViewTaskModal from "@/components/task/ViewTaskModal";
+import { useAuth } from "@/hooks/useAuth";
+import { isManager } from "@/utils/policies";
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, useNavigate, useParams, Link } from "react-router-dom";
 
@@ -13,6 +15,9 @@ export const ProjectDetailsView = () => {
   //Instancio useNavigate para inyectar en la URL datos | click en agregar tarea
   const navigate = useNavigate();
   //UseQuery  | GET para obtener los datos del proyecto
+
+  const { data: user, isLoading: isUserLoading } = useAuth();
+
   const { data, isError, isLoading } = useQuery({
     queryKey: ["projectDetails", projectId],
     queryFn: () => editProjectById(projectId),
@@ -21,22 +26,31 @@ export const ProjectDetailsView = () => {
 
   //Despues de los hooks van los guard
   if (isError) return <Navigate to={"/404"} />;
-  if (isLoading) return "Cargando...";
-  if (data)
+  if (isLoading && isUserLoading) return "Cargando...";
+
+  if (data && user)
     return (
       <>
         <h1 className="text-5xl font-black">{data.projectName}</h1>
         <p className="text-2xl font-light text-gray-500 mt-5">{data.description}</p>
-        <nav className="my-5 flex gap-3">
-          <button
-            type="button"
-            className="bg-purple-400 hover:bg-purple-500 px-10 py-3 text-white text-xl font-bold cursor-pointer transition-colors"
-            onClick={() => navigate(location.pathname + "?newTask=true")}
-          >
-            Agregar Tarea
-          </button>
-          <Link className="bg-fuchsia-600 hover:bg-fuchsia-700 px-10 py-3 text-white text-xl font-bold cursor-pointer transition-colors" to={'team'}>Colaboradores</Link>
-        </nav>
+        {/* Muestro acciones si es Manager - uso mi hook - es mas elegante */}
+        {isManager(data.manager, user._id) && (
+          <nav className="my-5 flex gap-3">
+            <button
+              type="button"
+              className="bg-purple-400 hover:bg-purple-500 px-10 py-3 text-white text-xl font-bold cursor-pointer transition-colors"
+              onClick={() => navigate(location.pathname + "?newTask=true")}
+            >
+              Agregar Tarea
+            </button>
+            <Link
+              className="bg-fuchsia-600 hover:bg-fuchsia-700 px-10 py-3 text-white text-xl font-bold cursor-pointer transition-colors"
+              to={"team"}
+            >
+              Colaboradores
+            </Link>
+          </nav>
+        )}
         {/* Lista de tareas | le mando por props */}
         <TaskList tasks={data.tasks} />
 
@@ -84,4 +98,6 @@ navigate(location.pathname + "?newTask=true")} esta linea usa location de la api
 
  - Incluimos la feature de agregar colaboradores en esta vista: usamos un modal para agregar colaboradores al igual que hicimos para agregar tareas. Usamos Link porque user va a 'navegar' a la vista ProjectTeamView . el to={'team'} inyecta ese string al final de la URL actual por eso no hace falta escribir toda la ruta como esta en el router
 
+
+ Restringimos a los colaboradores apra que agreguen tareas u otros colaboradores, solo el manager lo puede hacer. 
  */

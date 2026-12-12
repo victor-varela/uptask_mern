@@ -418,3 +418,7 @@ getAllProjects = async (req: Request, res: Response) => {
     tambien en getProjectById --> si NO esta inluido user en team-- > 'accion no valida' 
 
 57- Autorizamos unicamente a Manager para las acciones editar | eliminar . EN DashboardView se muestran los proyectos y tiene los botones para editar y eliminar. Solamente lo puede hacer el manager del proyecto-> actualizamos el dashboardViewSchema y AGREGAMOS esa propiedad 'manager' tenemos que saber quien es el manager del proyecto Y LO COMPARO CON EL USUARIO AUTENTICADO EN ESA SESION -  por eso es conveniente el hook useAuth - si son iguales entonces habilito los botones de editar | eliminar. 
+
+58- Agrega en la UI - DashboardView un diferenciador en cada proyecto para informar si user es manager o colaborador- agregar el ROL 
+
+59- Restringimos a los colaboradores para que NO puedan agregar Tareas ni colaboradores. - Creamos un hook isManager en src/utils/policies.ts y lo usamos en los componentes ProjectDetailsView y DashboardView.
