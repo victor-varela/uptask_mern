@@ -4,6 +4,7 @@ import { statusTransalations } from "@/locales/es";
 
 type TaskListProps = {
   tasks: Task[];
+  canEdit:boolean
 };
 
 //Definimos Type de GroupedTask para que no sea 'never'--> usamos index signature [key:string | number | symbol] : Tipo
@@ -32,7 +33,7 @@ const statusStyles: {[key:string]:string} ={
   completed: 'border-t-emerald-500',
 }
 
-export default function TaskList({ tasks }: TaskListProps) {
+export default function TaskList({ tasks, canEdit }: TaskListProps) {
   //Agrupamos las tareas
   const groupedTasks = tasks.reduce((acc, task) => {
     let currentGroup = acc[task.status] ? [...acc[task.status]] : [];
@@ -58,7 +59,7 @@ export default function TaskList({ tasks }: TaskListProps) {
               {tasks.length === 0 ? (
                 <li className="text-gray-500 text-center pt-3">No Hay tareas</li>
               ) : (
-                tasks.map(task => <TaskCard key={task._id} task={task} />)
+                tasks.map(task => <TaskCard key={task._id} task={task} canEdit={canEdit}/>)
               )}
             </ul>
           </div>
@@ -192,7 +193,7 @@ const initialStatusGroups:{
   completed: [],
 };
  * 
- * 
+ * Este componente recibe del padre canEdit y lo pasa a otro componente taskCard porque ahi se usa para mostrar o no lo botones de eliminar y editar.
  * 
  * 
  * 

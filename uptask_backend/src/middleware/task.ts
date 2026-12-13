@@ -50,6 +50,15 @@ export function taskBelongsToProject(req: Request, res: Response, next: NextFunc
   next();
 }
 
+//Creamos middleware para acceder autorizacion a user para .put .post .delete de una tarea - Aca blindamos y validamos que el que toquetea la tarea es el manager
+export function hasAuthorization(req: Request, res: Response, next:NextFunction){
+  if(req.project.manager.toString() !== req.user._id.toString()){
+    const error = new Error('Accion no valida')
+    return res.status(400).json({error: error.message})
+  }
+  next()
+}
+
 /**
  * Archivo rutina de middleware en Ts-> importamos los types de Express | son export async function nameOfFunction | tienen req, res, next --> porque van al siguiente middleware.
  *

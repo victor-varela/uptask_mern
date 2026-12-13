@@ -422,3 +422,5 @@ getAllProjects = async (req: Request, res: Response) => {
 58- Agrega en la UI - DashboardView un diferenciador en cada proyecto para informar si user es manager o colaborador- agregar el ROL 
 
 59- Restringimos a los colaboradores para que NO puedan agregar Tareas ni colaboradores. - Creamos un hook isManager en src/utils/policies.ts y lo usamos en los componentes ProjectDetailsView y DashboardView.
+
+60- Restringimos la edicion y eliminacion de Tareas a los colaboradores. - Creamos un middleware en el backend hasAuthorization - Hay que validar en el SERVIDOR que quien 'tiene autorizacion' sea el que edite y elimine - en la UI se pueden ocultar los botones pero si alguien copia la url e intenta editar o eliminar el servidor NO LO DEBE PERMITIR | si un colaborador copia la url de editar tarea del navegador de un manager, sin el middleware, el colaborador podria realizar la accion. En el backend agreamos el middleware y lo incluimos en los endpoints necesarios, no como un middleware general como router.param() sino en el .put .delete .post | el middleware va en task.ts 'es de tareas' y lo agrego en las rutas de projectRoutes.ts

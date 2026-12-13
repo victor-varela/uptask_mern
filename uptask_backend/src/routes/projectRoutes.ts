@@ -4,7 +4,7 @@ import { ProjectController } from "../controllers/ProjectController";
 import { handlerInputErrors } from "../middleware/validation";
 import { TaskController } from "../controllers/TaskController";
 import { validateProject } from "../middleware/project";
-import { taskBelongsToProject, validateTask } from "../middleware/task";
+import { hasAuthorization, taskBelongsToProject, validateTask } from "../middleware/task";
 import { authenticate } from "../middleware/auth";
 import { TeamMemberController } from "../controllers/TeamController";
 
@@ -60,7 +60,9 @@ router.delete(
 
 //Router for Tasks
 
-//Incorporamos router.param() para evitar duplicacion de codigo | validateProject se necesita en cada enpoint. | validateTask tambien | router.param no acepta dos funciones en una misma llamada, pero podés registrar varias veces el mismo nombre de parámetro: Express las guarda todas y las ejecuta en el orden en que las registraste. En tu caso, cuando una ruta tiene :taskId, corre primero validateTask y después taskBelongsToProject.
+//Incorporamos router.param() para evitar duplicacion de codigo | validateProject se necesita en cada enpoint. | validateTask tambien | router.param no acepta dos funciones en una misma llamada, pero podés registrar varias veces el mismo nombre de parámetro: Express las guarda todas y las ejecuta en el orden en que las registraste. En tu caso, cuando una ruta tiene :taskId, corre primero validateTask y después taskBelongsToProject. Tambien agrego seguridad y restricciones a quienes pueden realizar acciones sobre las tareas = Manager. Por eso el middleware hasAuthorization al principio de los endpoints que modifican en la Db. .put .post .delete - el .get no lo tiene porque el colaborador Si puede ver la tarea.
+
+//Esto vale para todos los roles, validar si existe project - si existe task  y si belongsToProject
 router.param("projectId", validateProject);
 router.param("taskId", validateTask);
 router.param("taskId", taskBelongsToProject);
@@ -68,8 +70,8 @@ router.param("taskId", taskBelongsToProject);
 //Crear tarea
 router.post(
   "/:projectId/task",
-  //primero validamos si existe el project
-
+  //tiene autorizacion?
+  hasAuthorization,
   //validamos la entrada de datos del cliente
   body("name").notEmpty().withMessage("El nombre de la tarea es obligatorio"),
   body("description").notEmpty().withMessage("La descripcion de la tarea es obligatorio"),
@@ -97,6 +99,8 @@ router.get(
 //Actualizar tarea por ID
 router.put(
   "/:projectId/task/:taskId",
+  //tiene autorizacion?
+  hasAuthorization,
   param("taskId").isMongoId().withMessage("Id no valido"),
   handlerInputErrors,
   //validamos body del cliente
@@ -106,9 +110,11 @@ router.put(
   TaskController.updateTask,
 );
 
-//Eliminar un tarea
+//Eliminar un tarea | Solo puede hacerlo un manager -> hasAuthorization
 router.delete(
   "/:projectId/task/:taskId",
+  //tiene autorizacion?
+  hasAuthorization,
   param("taskId").isMongoId().withMessage("Id no valido"),
   TaskController.deleteTask,
 );
@@ -139,24 +145,23 @@ router.post(
 );
 
 //Listar - Read - los colaboradores
-router.get("/:projectId/team",
-  TeamMemberController.getProjectTeam
-)
+router.get("/:projectId/team", TeamMemberController.getProjectTeam);
 
 //Creamos ruta para agregar por id- Enviamos un Id
-router.post("/:projectId/team",
-  body("id").isMongoId().withMessage('Id no valido'),
+router.post(
+  "/:projectId/team",
+  body("id").isMongoId().withMessage("Id no valido"),
   handlerInputErrors,
-  TeamMemberController.addMemberById
-)
+  TeamMemberController.addMemberById,
+);
 
 //Para eliminar el colaborador
-router.delete("/:projectId/team/:userId",
+router.delete(
+  "/:projectId/team/:userId",
   param("userId").isMongoId().withMessage("Id no valido"),
   handlerInputErrors,
-  TeamMemberController.removeMemberById
-)
-
+  TeamMemberController.removeMemberById,
+);
 
 export default router;
 
@@ -207,4 +212,7 @@ export default router;
   Agregamos otro router.param antes de las rutas de las tareas para encapsular un middleware que tenga el codigo de validacion de tarea existente. Luego vamos viendo en cada endpoint que tenga taskId vemos de eliminar el codigo duplicado porque ya lo tenemos en el middleware...
 
   Agregamos otro rouer para teams ==> primero .post - imagina: para agregar un colaborador a un proyecto debemos tener el idProject por eso la ruta es asi y lo que hace ese endpoint es enviar un email de un user para que se agrege al array team de project. El controller verifica que user exista. Express verifica que user este autenticado. Luego, si existe podemos AGREGARLO al proyecto 'C' del CRUD-  | Ya tenemos en el Frontend los datos de user que queremos agregar, nos lo dio el endpoint findMemberByEmail. Ahi tenemos id name email. Enviamos Id al backend para agregar ese user al proyecto.
+
+ A pesar que la UI no muestra los botones para editar, eliminar tareas--> incluimos el middleware en la ruta para proteger el backend.
+
   */

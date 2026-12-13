@@ -6,6 +6,7 @@ import ViewTaskModal from "@/components/task/ViewTaskModal";
 import { useAuth } from "@/hooks/useAuth";
 import { isManager } from "@/utils/policies";
 import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { Navigate, useNavigate, useParams, Link } from "react-router-dom";
 
 export const ProjectDetailsView = () => {
@@ -24,10 +25,14 @@ export const ProjectDetailsView = () => {
     retry: false,
   });
 
+  // canEdit es un memo que escucha los cambios en useAuth y useQuery- y guarda en esta funcion un boolean que se pasa a taskList -> taskCard | tengo que agregar ? en las variables para que espere que se carguen
+  const canEdit = useMemo(()=> data?.manager.toString() === user?._id.toString() ,[data, user])
+
   //Despues de los hooks van los guard
   if (isError) return <Navigate to={"/404"} />;
   if (isLoading && isUserLoading) return "Cargando...";
-
+  
+  
   if (data && user)
     return (
       <>
@@ -51,8 +56,8 @@ export const ProjectDetailsView = () => {
             </Link>
           </nav>
         )}
-        {/* Lista de tareas | le mando por props */}
-        <TaskList tasks={data.tasks} />
+        {/* Lista de tareas | le mando por props  | le mando canEdit*/}
+        <TaskList tasks={data.tasks} canEdit={canEdit} />
 
         {/* Modal para crear Tareas */}
         <AddTaskModal />
@@ -100,4 +105,6 @@ navigate(location.pathname + "?newTask=true")} esta linea usa location de la api
 
 
  Restringimos a los colaboradores apra que agreguen tareas u otros colaboradores, solo el manager lo puede hacer. 
+
+ Para restringir a los colaboradores para que edite o eliminen tareas se uso el enfoque de pasar por props una funcion que devuelve un boolean -> canEdit | si se hacia con un un populate cargaba mucho la app si hubieran muchas tareas por eso esta atado a un useMemo que escucha por cambios en data y user en este componente y luego se va pasando desde ProjectDetailsView -> TaskList-> TaskCard === ahi finalmente mostramos por el condicional los botones de eliminar y editar tarea.
  */

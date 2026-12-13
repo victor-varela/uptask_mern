@@ -9,9 +9,10 @@ import { toast } from "react-toastify";
 
 type TaskCardProps = {
   task: Task;
+  canEdit: boolean;
 };
 
-export default function TaskCard({ task }: TaskCardProps) {
+export default function TaskCard({ task, canEdit }: TaskCardProps) {
   const navigate = useNavigate();
   //obtenemos projectId porque lo necesita la mutacion
   const params = useParams();
@@ -33,7 +34,11 @@ export default function TaskCard({ task }: TaskCardProps) {
   return (
     <li className=" p-5 bg-white border-slate-300 gap-3 flex justify-between">
       <div className="min-w-0 flex flex-col gap-y-4">
-        <button type="button" className="text-xl font-bold text-slate-600 text-left">
+        <button
+          type="button"
+          className="text-xl font-bold text-slate-600 text-left"
+          onClick={() => navigate(location.pathname + `?viewTask=${task._id}`)}
+        >
           {task.name}
         </button>
         <p className="text-slate-500">{task.description}</p>
@@ -55,36 +60,41 @@ export default function TaskCard({ task }: TaskCardProps) {
           >
             <MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white py-2 shadow-lg ring-1 ring-gray-900/5 focus:outline-none">
               <MenuItem>
-                <button 
-                type="button" 
-                className="block px-3 py-1 text-sm leading-6 text-gray-900"
-                onClick={() => navigate(location.pathname + `?viewTask=${task._id}`)}
+                <button
+                  type="button"
+                  className="block px-3 py-1 text-sm leading-6 text-gray-900"
+                  onClick={() => navigate(location.pathname + `?viewTask=${task._id}`)}
                 >
                   Ver Tarea
                 </button>
               </MenuItem>
-              <MenuItem>
-                <button
-                  type="button"
-                  className="block px-3 py-1 text-sm leading-6 text-gray-900"
-                  onClick={() => navigate(location.pathname + `?editTask=${task._id}`)}
-                >
-                  Editar Tarea
-                </button>
-              </MenuItem>
+              {/* Verifico si es manager para mostrar Editar | Eliminar - con mi fn que vino por props  */}
+              {canEdit && (
+                <>
+                  <MenuItem>
+                    <button
+                      type="button"
+                      className="block px-3 py-1 text-sm leading-6 text-gray-900"
+                      onClick={() => navigate(location.pathname + `?editTask=${task._id}`)}
+                    >
+                      Editar Tarea
+                    </button>
+                  </MenuItem>
 
-              <MenuItem>
-                <button
-                  type="button"
-                  className="block px-3 py-1 text-sm leading-6 text-red-500"
-                  onClick={() => {
-                    confirm(`¿Confirmas que quieres eliminar ${task.name} ?`) &&
-                      mutate({ projectId, taskId: task._id });
-                  }}
-                >
-                  Eliminar Tarea
-                </button>
-              </MenuItem>
+                  <MenuItem>
+                    <button
+                      type="button"
+                      className="block px-3 py-1 text-sm leading-6 text-red-500"
+                      onClick={() => {
+                        confirm(`¿Confirmas que quieres eliminar ${task.name} ?`) &&
+                          mutate({ projectId, taskId: task._id });
+                      }}
+                    >
+                      Eliminar Tarea
+                    </button>
+                  </MenuItem>
+                </>
+              )}
             </MenuItems>
           </Transition>
         </Menu>
@@ -109,7 +119,7 @@ export default function TaskCard({ task }: TaskCardProps) {
  * 
  * Hacemos REACTIVO este modal a la URL para la funcionalidad de 'Ver Tarea' usamos navigate() new URL searchParamas
  * 
- * 
+ * Verificamos si user es manager para mostrar los botones de editar y eliminar- usamos canEdit que es una fn con useMemo que viene del abuelo projectDetailsView por props viajando miles de kms y aca finalmente cumple su objetivo. Es el enfoque del profesor, yo pense en un populate de task para agregar el manager del project PERO si son muchas tareas entonces la consulta es MUY GRANDE. en fin.. son enfoques.. 
  * 
  * 
  * 
