@@ -107,6 +107,15 @@ export class TaskController {
       // agregar esta validación que faltaba--- ya lo hace el middleware
       const { status } = req.body;
       req.task.status = status;
+
+      //prevenimos cambio de estado a pending y asignamos null a changedBy
+      if (status === "pending") {
+        req.task.changedBy = null;
+      } else {
+        //asignamos el user que cambio la tarea
+        req.task.changedBy = req.user._id;
+      }
+
       await req.task.save();
       res.json("Estado de tarea actualizado correctamente");
     } catch (error) {

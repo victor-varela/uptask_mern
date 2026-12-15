@@ -20,6 +20,8 @@ export interface ITask extends Document {
   project: Types.ObjectId;
   //asignamos un status a cada tarea con su type ya creado
   status: TaskStatus;
+  //agregamos el usuario que hizo cambios en la tarea | es un id de usuario
+  changedBy: Types.ObjectId
 }
 
 //Se vana agregar mas campos al modelo como project para saber a que proyecto pertenece cada tarea y tal vez otros campos mas.
@@ -48,6 +50,12 @@ export const TaskSchema = new Schema(
       enum: Object.values(taskStatus),
       default: taskStatus.PENDING,
     },
+    //agregamos user que hizo cambios en la tarea es un id ref "User" | default null porque cuando se crea la tarea esta pendiente y nadie la modifico/cambió
+    changedBy:{
+      type: Types.ObjectId,
+      ref:"User",
+      default: null
+    }
   },
   { timestamps: true },
 );
@@ -109,7 +117,7 @@ export default Task;
  *  
     SIN EMBARGO!! ese log de error no es claro y siempre es mejor tener una capa EXTRA DE SEGURIDAD EN LA API, validar con isIn() en el router con un mensaje claro es la mejor practica!!
  *
- *
+ * Agrego el campo changedBy que sera el id de user que cambia un estado en la tarea- 
  *
  *
  *
